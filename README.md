@@ -6,11 +6,17 @@ to detect blackouts and restore power through standby tie-lines.
 
 No backend, no API keys, no build step. Runs offline.
 
+**Live:** https://godfada-sa.github.io/ecg-grid-failover/
+
 ---
 
 ## Run it
 
-Double-click **`start.bat`**.
+Two ways, depending on whether you have internet.
+
+**Online** — open the live link above. Nothing to install, works on a phone.
+
+**Offline** — double-click **`start.bat`**.
 
 It serves the folder on `http://localhost:8080` and opens your browser. It uses
 Python if installed, otherwise Node (`npx serve`).
@@ -18,6 +24,9 @@ Python if installed, otherwise Node (`npx serve`).
 > The app uses native ES modules, which browsers refuse to load over `file://`.
 > Opening `index.html` directly shows a warning banner instead of a blank page.
 > If you have VS Code, the **Live Server** extension works too.
+
+Use the offline path for a presentation. It makes no network request at all —
+the fonts are in `src/fonts/` — so a dead classroom connection cannot break it.
 
 ---
 
@@ -36,6 +45,7 @@ src/main.js                composition root — wires engine to UI
 tools/verify.mjs           47 assertions against the real engine
 tools/prepare.mjs          copies modules to .mjs so Node can import them
 start.bat                  local static server
+explain.txt                plain-English walkthrough of the graph + every button
 ```
 
 The two `.woff2` files in `src/fonts/` are the only external assets, and they are
