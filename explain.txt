@@ -80,8 +80,27 @@ allowed to carry. A cable marked 40 MW can carry up to 40 megawatts. A
 cable marked 6 MW can only carry 6.
 
 If you look at the map, thick cables are the ones with big numbers and
-thin cables are the ones with small numbers. The thickness IS the weight,
+thin cables are the ones with small numbers. The thickness is the weight,
 drawn so you can see it.
+
+But be careful here, because this is the thing that confuses almost
+everybody at first. The thickness does not change by a visible amount for
+every single megawatt. There is not enough room on a screen for that.
+What you can actually see is a few sizes:
+
+  very thin   the 6 MW backup cable
+  thin        the 10 MW and 12 MW cables
+  medium      the 14 MW to 18 MW cables
+  thick       the 25 MW cable through Kotokuraba
+  very thick  the 35 MW and 40 MW cables leaving Pedu BSP
+
+So use thickness to sort a cable into a size, not to measure it. If you
+want the exact number, click the cable and read "Weight" in the panel.
+
+There is a second trap. A backup cable is drawn as a dashed line, and a
+dashed line has gaps in it. So a thick dashed cable can look thinner than
+a thin solid one, because part of it is missing. When you compare two
+cables by eye, compare two cables drawn in the same style.
 
 This matters. A cable that is too thin for the job will overheat. In this
 simulator we say it is OVERLOADED.

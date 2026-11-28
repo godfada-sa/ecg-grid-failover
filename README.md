@@ -183,5 +183,7 @@ vertices, no cable passing through an unrelated vertex).
   closed-but-redundant tie shows 0 MW rather than an equal split. This is the
   standard radial-feeder simplification and keeps the reverse-pass explanation
   honest.
-- **Cable thickness encodes weight** — a 40 MW trunk is visibly heavier than a
-  6 MW tie. That is the edge weight drawn, not decoration.
+- **Cable thickness encodes weight** — a 40 MW trunk is drawn 2.8× the width of
+  a 6 MW tie. It sorts cables into size bands rather than resolving every
+  megawatt, and a dashed tie reads lighter than a solid feeder of the same
+  width because the gaps remove ink; click a cable for the exact figure.

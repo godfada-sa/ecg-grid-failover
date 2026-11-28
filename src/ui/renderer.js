@@ -180,7 +180,16 @@ export class GridRenderer {
       // Cable thickness encodes the edge weight (capacity). Published as a
       // custom property so the stylesheet can thicken a selected cable
       // without fighting an inline style.
-      const width = 1.3 + edge.capacityMW * 0.055;
+      //
+      // Linear, not curved, because the claim on the page has to be one a
+      // presenter can state in a sentence: width grows in step with capacity.
+      // The gain is set as high as the heaviest trunk can take without
+      // swamping the diagram (40 MW lands near 4.8), so the crowded 10-18 MW
+      // band spreads ~0.74px instead of the ~0.44px it used to — still not
+      // one visible step per megawatt, which is why explain.txt describes
+      // thickness as sorting cables into bands and sends you to the
+      // inspector for the exact figure.
+      const width = 1.15 + edge.capacityMW * 0.092;
       group.style.setProperty('--w', `${width.toFixed(2)}px`);
       hit.style.strokeWidth = `${Math.max(16, width + 12).toFixed(2)}px`;
 
