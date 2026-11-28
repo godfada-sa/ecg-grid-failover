@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ECG Cape Coast grid control — graph failover simulator</title>
+    <meta
+      name="description"
+      content="The Electricity Company of Ghana Cape Coast distribution network modelled as a weighted graph: BFS finds blackouts, Dijkstra reroutes power through standby tie-lines."
+    />
+    <link rel="preload" href="./src/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./src/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <!-- file:// guard: ES modules need an http origin. start.bat serves the folder. -->
+    <div id="protocol-warning" class="protocol-warning" hidden>
+      <strong>ES modules blocked by the browser.</strong>
+      This page was opened from the file system. Double-click <code>start.bat</code> in the project
+      folder instead. It serves the app on <code>http://localhost:8080</code>.
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <h1>ECG Cape Coast</h1>
+        <span class="brand__sub">grid control</span>
+      </div>
+
+      <div class="hud">
+        <div class="hud__cell">
+          <span class="hud__value" id="stat-active">—</span>
+          <span class="hud__label">active</span>
+        </div>
+        <div class="hud__cell">
+          <span class="hud__value" id="stat-blackout">—</span>
+          <span class="hud__label">blackout</span>
+        </div>
+        <div class="hud__cell">
+          <span class="hud__value" id="stat-load">—</span>
+          <span class="hud__label">delivered</span>
+        </div>
+        <div class="hud__cell">
+          <span class="status" id="status-badge">
+            <i class="status__bar"></i>
+            <span id="status-text">—</span>
+          </span>
+        </div>
+        <button class="btn" id="btn-reset" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- ---------------------------------------------------- canvas -->
+      <section class="canvas-panel">
+        <div class="canvas-head">
+          <div class="canvas-head__id">
+            <h2>Distribution network</h2>
+            <div id="graph-meta">
+              <span class="readout"><b>11</b> vertices</span>
+              <span class="readout"><b>14</b> edges</span>
+              <span class="readout readout--zero"><b>0</b> tripped</span>
+              <span class="readout readout--zero"><b>0</b> ties closed</span>
+            </div>
+          </div>
+          <ul class="legend">
+            <li><i class="ln ln--active" aria-hidden="true"></i>energised</li>
+            <li><i class="ln ln--overload" aria-hidden="true"></i>overloaded</li>
+            <li><i class="ln ln--standby" aria-hidden="true"></i>standby</li>
+            <li><i class="ln ln--tripped" aria-hidden="true"></i>tripped</li>
+            <li><i class="ln ln--dead" aria-hidden="true"></i>dead</li>
+          </ul>
+        </div>
+
+        <div class="canvas-wrap">
+          <svg
+            id="grid"
+            viewBox="60 44 748 690"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Weighted graph of the Cape Coast ECG distribution network"
+          ></svg>
+          <div class="canvas-hint">click a vertex or a cable</div>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------- panel -->
+      <aside class="side-panel">
+        <section class="section">
+          <div class="section__head">
+            <h3>Inspector</h3>
+            <span class="section__hint" id="insp-hint">selection</span>
+          </div>
+          <div id="inspector"></div>
+        </section>
+
+        <section class="section section--well">
+          <div class="section__head">
+            <h3>Operators</h3>
+            <span class="section__hint">actions</span>
+          </div>
+          <div class="btn-row btn-row--stack">
+            <button class="btn btn--primary" id="btn-reroute" type="button">Auto-reroute power</button>
+            <button class="btn" id="btn-fault" type="button">Simulate random fault</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__head">
+            <h3>Algorithm trace</h3>
+            <button class="link-btn" id="btn-clear-log" type="button">clear</button>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+        </section>
+
+        <section class="section section--last">
+          <button class="toggle-head" id="btn-adj-toggle" type="button" aria-expanded="false" aria-controls="adj-drawer">
+            <h3>Adjacency list</h3>
+            <span class="section__hint" id="adj-toggle-label">show</span>
+          </button>
+          <div class="adj-drawer" id="adj-drawer" hidden>
+            <div class="adj-legend">vertex → [neighbour (weight MW)]</div>
+            <div id="adjacency"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+    <script>
+      // Runs even if the module above never loads (file:// case).
+      if (location.protocol === 'file:') {
+        document.getElementById('protocol-warning').hidden = false;
+      }
+    </script>
+  </body>
+</html>

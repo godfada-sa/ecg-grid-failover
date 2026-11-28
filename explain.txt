@@ -1,0 +1,570 @@
+========================================================================
+  ECG CAPE COAST GRID CONTROL
+  How this website works, explained simply
+========================================================================
+
+This file has four parts:
+
+  PART 1  What a graph is, and how this website is one
+  PART 2  What happens on the page when you click things
+  PART 3  Every button, one line each
+  PART 4  Why you must open it with start.bat and not by double-clicking
+
+Read it from top to bottom. Every big word is explained the first time it
+appears.
+
+
+========================================================================
+  PART 1 - THE GRAPH
+========================================================================
+
+------------------------------------------------------------------------
+1. WHAT IS A GRAPH?
+------------------------------------------------------------------------
+
+A graph is just dots joined by lines.
+
+Think of a map of towns joined by roads. The towns are dots. The roads are
+lines. That is a graph.
+
+In this project the dots are places in Cape Coast that use electricity,
+and the lines are the power cables between them.
+
+The proper names:
+
+  VERTEX  = one dot. One place. (Plural: vertices.)
+  EDGE    = one line. One cable joining two places.
+
+This grid has 11 vertices and 14 edges. You can see those two numbers in
+the top left corner of the page, and they never change.
+
+------------------------------------------------------------------------
+2. THE DOTS - WHO IS ON THE MAP
+------------------------------------------------------------------------
+
+There are 11 places. Each one is a real place in Cape Coast:
+
+  Pedu BSP              the big power station. Power starts here.
+  Pedu Junction         a substation
+  Kotokuraba Central    a substation
+  UCC Science           a substation
+  Abura                 a neighbourhood
+  Kakumdo / Nkanfoa     a neighbourhood
+  Tantri / Commercial   a neighbourhood
+  Ekon Coastal          a neighbourhood
+  Amamoma Hostel Zone   a neighbourhood
+  Ayensu / Kwapro       a neighbourhood
+  Apewosika / Old Site  a neighbourhood
+
+Pedu BSP is special. It is the SOURCE. It is where all the power comes
+from, so it does not use any power itself. Its demand is 0.
+
+Every other place uses some power. Abura uses 6 MW. Kotokuraba uses 8 MW.
+MW means megawatt, which is a big unit of power.
+
+Add up all the places except Pedu BSP and you get 55 MW. That is the total
+amount of power the whole town needs.
+
+------------------------------------------------------------------------
+3. THE LINES - AND THE NUMBER ON EACH ONE
+------------------------------------------------------------------------
+
+Every cable has a number written on it. That number is its WEIGHT.
+
+A weight in a graph is just a number attached to a line. It can mean many
+things. In a map of roads it might be the distance in kilometres. In a
+map of flights it might be the price of the ticket.
+
+In THIS project the weight is a LIMIT. It is the most power the cable is
+allowed to carry. A cable marked 40 MW can carry up to 40 megawatts. A
+cable marked 6 MW can only carry 6.
+
+If you look at the map, thick cables are the ones with big numbers and
+thin cables are the ones with small numbers. The thickness IS the weight,
+drawn so you can see it.
+
+This matters. A cable that is too thin for the job will overheat. In this
+simulator we say it is OVERLOADED.
+
+------------------------------------------------------------------------
+4. THE TWO KINDS OF CABLE
+------------------------------------------------------------------------
+
+There are two kinds of cable on the map, and they look different.
+
+NORMAL CABLES (10 of them)
+  These are switched ON all the time. They are drawn as solid copper
+  lines with small bright dashes running along them. The moving dashes
+  show electricity flowing.
+
+BACKUP CABLES (4 of them)
+  These are called TIE-LINES. They are real cables that are buried in
+  the ground, but the switch is kept OPEN. No power flows through them.
+  They are drawn as grey dashed lines that do not move.
+
+Why keep a backup cable switched off? Because the town already has enough
+normal cables. The backups are only for emergencies, when a normal cable
+breaks. That is the whole point of this project.
+
+------------------------------------------------------------------------
+5. WHERE THE GRAPH IS ACTUALLY STORED
+------------------------------------------------------------------------
+
+The picture on the screen is NOT the graph. The picture is only a drawing
+of the graph.
+
+The real graph is a list inside the computer. It is called an ADJACENCY
+LIST.
+
+An adjacency list says, for each place, which places it is joined to.
+
+Think of the contact list on a phone. Under "Kofi" you see the numbers of
+the people Kofi can call. An adjacency list is the same idea, but for
+cables:
+
+  pedu_bsp     is joined to:  Pedu Junction (40 MW), UCC Science (35 MW)
+  pedu_junc    is joined to:  Pedu BSP (40 MW), Abura (18 MW),
+                              Kotokuraba (25 MW)
+  abura        is joined to:  Pedu Junction (18 MW), Kakumdo (10 MW),
+                              UCC Science (16 MW, backup)
+
+And so on for all 11 places.
+
+To see this list for yourself, click "Adjacency list" at the bottom right
+of the page. It opens a drawer showing the real data. That drawer is the
+data structure. Everything else on the page is decoration around it.
+
+Notice one thing: Abura appears in Pedu Junction's list, and Pedu Junction
+appears in Abura's list. That is because the cable joins both of them. A
+cable has no direction. It is stored at both ends.
+
+
+========================================================================
+  PART 2 - WHAT HAPPENS WHEN YOU USE THE PAGE
+========================================================================
+
+------------------------------------------------------------------------
+STEP 1 - YOU OPEN THE PAGE
+------------------------------------------------------------------------
+
+The page reads the 11 places and the 14 cables and builds the graph in
+memory. Then it draws the map.
+
+At this moment everything is healthy. The green panel at the top right
+says 11/11 places have power, 0 are dark, and 55/55 MW is being delivered.
+
+------------------------------------------------------------------------
+STEP 2 - IT FINDS OUT WHO HAS POWER (BREADTH FIRST SEARCH)
+------------------------------------------------------------------------
+
+Now the page must answer one question: starting from Pedu BSP, which
+places can power actually reach?
+
+It uses an algorithm called BREADTH FIRST SEARCH, or BFS.
+
+Think of water. You open the tap at the big tank. Water flows out through
+the first pipes. Then through the next pipes. Then the next. Any house the
+water reaches has power. Any house it never reaches stays dark.
+
+BFS does exactly that, but with cables instead of pipes:
+
+  1. Start at Pedu BSP. Write it down. Put it in a queue (a waiting line).
+  2. Take the first place out of the queue.
+  3. Look at every cable coming out of that place.
+  4. If a cable is switched ON, and the place at the other end has not
+     been written down yet, write it down and add it to the queue.
+  5. Repeat until the queue is empty.
+
+Whatever you never wrote down is a place that has no power. That is a
+BLACKOUT.
+
+You can watch this happen. Look at the "Algorithm trace" panel. After you
+change anything, it prints the order BFS visited the places:
+
+  Pedu BSP, Pedu Junction, UCC Science, Abura, Kotokuraba, Amamoma,
+  Apewosika, Kakumdo, Ekon, Tantri, Ayensu
+
+That order is not random. It goes outward from the power station, one step
+at a time. The places nearest the station are found first.
+
+Click any place on the map and look at the panel. You will see "BFS depth".
+Pedu BSP is depth 0. Places one cable away are depth 1. Places two cables
+away are depth 2. Depth is simply how many cables you had to cross to get
+there.
+
+------------------------------------------------------------------------
+STEP 3 - IT WORKS OUT HOW MUCH POWER IS ON EACH CABLE
+------------------------------------------------------------------------
+
+Now it knows who has power. But it still needs to know HOW MUCH power is
+flowing through each cable.
+
+This is the important bit, so read it slowly.
+
+A cable does not only carry power for the place at its far end. It carries
+power for EVERY place beyond that.
+
+Imagine a road going to a village. The road must carry every car that
+wants to reach the village AND every car going further, to the farms past
+the village. The road near the town is busy. The road past the village is
+quiet.
+
+Cables are the same. The cable from Pedu BSP to Pedu Junction carries
+32 MW, because everything on that side of the town depends on it. But the
+cable from Abura to Kakumdo carries only 5 MW, because Kakumdo is the only
+place beyond it.
+
+So the page adds up the demand of every place sitting below a cable, and
+writes that total on the cable.
+
+Then it checks a simple rule:
+
+  If the load on a cable is BIGGER than its weight, the cable is
+  OVERLOADED. It turns amber and starts pulsing.
+
+That is the second thing the graph is used for. Not just "can power get
+there", but "is the cable strong enough to carry it".
+
+------------------------------------------------------------------------
+STEP 4 - YOU CLICK A PLACE
+------------------------------------------------------------------------
+
+Click any dot. The right panel shows you that place's details:
+
+  Type        source, substation, or neighbourhood
+  Demand      how much power it uses
+  Power       energised or blackout
+  BFS depth   how many cables from the power station
+  Fed from    which place sends power to it
+
+Below that is a list of every cable touching that place, with its weight
+and its state.
+
+------------------------------------------------------------------------
+STEP 5 - YOU CLICK A CABLE
+------------------------------------------------------------------------
+
+Click any line. The panel shows you that cable:
+
+  Load         how much power is flowing through it right now
+  Weight       the most it is allowed to carry
+  Status       energised, standby, tripped, or overloaded
+  Role         normal cable, or backup tie-line
+  Spare        how much room is left before it becomes a problem
+
+There is a bar that fills up as the cable gets busier. If it fills past
+the end, the cable is overloaded.
+
+Two buttons appear: "Trip cable" and, for backup cables, "Close tie-line".
+
+------------------------------------------------------------------------
+STEP 6 - YOU BREAK A CABLE
+------------------------------------------------------------------------
+
+Click the cable between PEDU JUNCTION and ABURA, then press "Trip cable".
+
+Tripping means the cable is cut. It is removed from the graph.
+
+Watch what happens:
+
+  - The map shows that cable as a red dotted line
+  - Abura and Kakumdo turn grey
+  - The counter at the top changes from 11/11 to 9/11
+  - The status badge turns red and says BLACKOUT
+  - The trace panel says: "BFS reached 9/11 vertices. 2 disconnected:
+    Abura, Kakumdo."
+
+What just happened, in graph words: cutting one edge split the graph into
+two pieces. This is called DISCONNECTING the graph. The piece with the
+power station still has power. The other piece is an ISLAND, and an island
+has no power at all.
+
+Look closely at the cable between Abura and Kakumdo. Nobody cut it. It is
+still switched on. But it is drawn grey and dead.
+
+Why? Because both of its ends are in the dark island. No power can enter
+it from either side. A cable only carries power if the search can reach it
+from the power station.
+
+This is the most useful idea on the whole page:
+
+  A cable being SWITCHED ON is not the same as a cable being CONNECTED
+  to the power station.
+
+------------------------------------------------------------------------
+STEP 7 - YOU TRY THE WRONG BACKUP
+------------------------------------------------------------------------
+
+There is a backup cable from Kakumdo to Ekon. Ekon still has power, so
+this cable could join the dark island back to the grid.
+
+Click it, then press "Close tie-line".
+
+The counter jumps back to 11/11. Everything has power again. It looks like
+a success.
+
+It is not.
+
+Three cables turn amber. Click the Kakumdo to Ekon cable and look:
+
+  Load 11 MW on a 6 MW cable. 183%. Over by 5 MW.
+
+The backup cable is too thin. It is being forced to carry 11 MW, which is
+the demand of Abura (6) plus Kakumdo (5). But it can only hold 6.
+
+And it gets worse. The power had to take a long way round to reach the
+island, so the central cable (Pedu Junction to Kotokuraba) is now carrying
+28 MW on a 25 MW cable, and another one is at 150%.
+
+Say the lesson out loud:
+
+  The graph found a path. But the path is not safe.
+
+BFS only asks "can I reach it". It never asks "can this cable carry it".
+
+------------------------------------------------------------------------
+STEP 8 - LET THE COMPUTER CHOOSE (DIJKSTRA)
+------------------------------------------------------------------------
+
+Open the tie-line again to undo the damage. Now press "Auto-reroute power".
+
+Now the page does something clever. For every backup cable that could help,
+it makes a PRETEND COPY of the whole grid. It closes the switch on the copy,
+recalculates every single load, and writes down what breaks. Then it throws
+the copy away.
+
+Nothing on the real map moves while it is testing. It is only pretending.
+
+Then it reads its own results:
+
+  REJECTED Kakumdo to Ekon: 6 MW max, island needs 11 MW (over by 5 MW).
+  Would overload Pedu Junction to Kotokuraba at 28 MW > 25 MW.
+
+  CANDIDATE Abura to UCC Science: 16 MW max, island needs 11 MW
+  (spare 5 MW). Capacity check passes.
+
+The 6 MW cable failed the test, so it is thrown away before anything on the
+screen changes. The 16 MW cable passed.
+
+Then it picks between the cables that passed. It uses an algorithm called
+DIJKSTRA'S ALGORITHM, which chooses the path that is least stressed. It
+prefers a route with lots of spare room over a route that is nearly full.
+
+Finally it closes the winning switch for real, and the town is back to
+11/11 and STABLE.
+
+That is the answer to the whole project:
+
+  It rejected a backup that would have connected the graph, because the
+  numbers said that cable was too weak.
+
+------------------------------------------------------------------------
+STEP 9 - YOU PUT IT BACK
+------------------------------------------------------------------------
+
+Press "Reset". Every normal cable switches on again, every backup switches
+off again, and every place has power. The grid is exactly as it was at the
+start.
+
+You can also press "Simulate random fault" to have the page break a random
+cable for you, which is useful when someone in the audience asks "what if
+a different one breaks?"
+
+
+========================================================================
+  PART 3 - THE BUTTONS, ONE LINE EACH
+========================================================================
+
+  Reset
+    Puts everything back to normal.
+
+  Adjacency list (show / hide)
+    Opens the real data structure, so you can see the graph as a list.
+
+  Click a dot
+    Shows that place's details and who it is joined to.
+
+  Click a line
+    Shows that cable's details and how full it is.
+
+  Trip cable
+    Cuts the cable. The graph may split in two.
+
+  Repair cable
+    Puts a cut cable back.
+
+  Close tie-line
+    Switches a backup cable on.
+
+  Open tie-line
+    Switches a backup cable off again.
+
+  Auto-reroute power
+    Tests every backup on a pretend copy, then turns on the safe one.
+
+  Simulate random fault
+    Breaks a random cable for you.
+
+  clear
+    Empties the trace panel so you can start a fresh demonstration.
+
+  The legend at the top
+    Shows what each kind of line looks like. Solid means switched on and
+    carrying power. Dashed grey means a backup that is switched off.
+    Red dotted means cut. Amber means overloaded. Grey dashed means the
+    cable is fine but its whole area has no power.
+
+
+========================================================================
+  PART 4 - WHY YOU MUST USE start.bat
+========================================================================
+
+------------------------------------------------------------------------
+WHAT GOES WRONG IF YOU DOUBLE-CLICK index.html
+------------------------------------------------------------------------
+
+If you double-click index.html, the page will open. But it will show a red
+warning bar at the top and the map will be empty.
+
+Here is why.
+
+This website is not one single file. It is several files that work
+together:
+
+  index.html          the page itself
+  src/styles.css      the colours and layout
+  src/main.js         the brain that connects everything
+  src/graph/...       the graph code
+  src/ui/...          the drawing code
+
+The JavaScript files need to load each other. They do this with something
+called MODULES.
+
+For safety reasons, your browser refuses to load modules when you just
+open a file from your hard drive. It only allows modules when the files
+come from a SERVER.
+
+When you double-click, the browser is in a mode called file://. In that
+mode it blocks the modules, so the page cannot run. That is the red
+warning you see.
+
+This is not a bug in the website. It is a rule in every browser, and it
+protects you from bad files doing bad things.
+
+------------------------------------------------------------------------
+SO WHAT IS A SERVER?
+------------------------------------------------------------------------
+
+A server is a program that hands files to your browser when the browser
+asks for them.
+
+You normally think of a server as a big computer somewhere on the internet.
+But a server can also be a tiny program running on your own laptop. That is
+all we need here.
+
+When the server runs on your own computer, we call it LOCALHOST.
+Localhost just means "this computer". Nothing leaves your laptop.
+
+The number 8080 is a PORT. Think of it as a door number on your computer.
+The server listens at door 8080, and the browser knocks on that door.
+
+------------------------------------------------------------------------
+WHAT start.bat DOES
+------------------------------------------------------------------------
+
+start.bat is a small file that does four things for you:
+
+  1. It moves into the project folder, so the server serves the right
+     files.
+  2. It looks for a program called Python. If Python is there, it uses it
+     to start the server. If not, it looks for Node. If neither is there,
+     it tells you what to install.
+  3. It opens your browser at http://localhost:8080/index.html
+  4. It keeps the server running until you close that black window.
+
+In short: double-clicking start.bat is the same as starting a tiny web
+server and then opening the page the correct way. It takes about one
+second.
+
+------------------------------------------------------------------------
+WHY THIS IS BETTER FOR A PRESENTATION
+------------------------------------------------------------------------
+
+  It works with no internet.
+    Localhost never touches the internet. The two font files are stored
+    inside the project folder. So even if the classroom wifi is dead, the
+    page works.
+
+  It works the same way every time.
+    Opening the file directly depends on the browser and its settings.
+    Going through the server removes that uncertainty.
+
+  You can refresh without losing anything.
+    The server keeps serving, so pressing F5 just reloads the page.
+
+  It is honest about problems.
+    If Python and Node are both missing, the window tells you exactly
+    what to install instead of showing you a broken page.
+
+------------------------------------------------------------------------
+HOW TO USE IT ON THE DAY
+------------------------------------------------------------------------
+
+  1. Keep all the files in one folder, including the src folder. Do not
+     move index.html somewhere on its own.
+
+  2. Double-click start.bat.
+
+  3. A black window opens and says:
+       [ECG Grid] serving on http://localhost:8080/index.html
+
+  4. Your browser opens with the map on screen.
+
+  5. DO NOT CLOSE the black window while you are presenting. That window
+     IS the server. If you close it, the page stops working.
+
+  6. When you are finished, close the black window. That shuts the server
+     down.
+
+------------------------------------------------------------------------
+IF THE PAGE SAYS "THIS SITE CAN'T BE REACHED"
+------------------------------------------------------------------------
+
+Sometimes the browser opens a split second before the server is ready.
+
+Just press the refresh button, or press F5. The page will load.
+
+If it still does not load, check that the black window is still open. If
+it has closed or shows an error, close everything and double-click
+start.bat again.
+
+------------------------------------------------------------------------
+IF THE BLACK WINDOW SAYS "No Python or Node found"
+------------------------------------------------------------------------
+
+Your computer needs one of those two programs.
+
+  Easiest: go to python.org and install Python. During the install, tick
+  the box that says "Add Python to PATH". Then double-click start.bat
+  again.
+
+  Alternative: if you have VS Code, right-click index.html and choose
+  "Open with Live Server".
+
+
+========================================================================
+  THE WHOLE PROJECT IN THREE SENTENCES
+========================================================================
+
+A graph is dots joined by lines, and here the dots are places in Cape Coast
+and the lines are power cables.
+
+Each line carries a weight, which is the most power that cable can safely
+carry, so the graph can answer two different questions: can power reach
+this place at all, and can the cables carry the amount that place needs.
+
+Breadth First Search answers the first question, Dijkstra's algorithm
+answers the second, and the whole website exists to let you watch those two
+answers disagree.
+
+========================================================================
